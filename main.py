@@ -120,14 +120,6 @@ def fetch_letterboxd(username):
         )
     return rows
 
-# command line
-def build_parser():
-    p = argparse.ArgumentParser(description="Aggregate your media history.")
-    p.add_argument("--lastfm", metavar="USER", help="Last.fm username")
-    p.add_argument("--letterboxd", metavar="USER", help="Letterboxd username")
-    p.add_argument("--db", default="media.db", help="SQLite file (default: media.db)")
-    return p
-
 # trends
 def show_trends(conn):
     # prints simple trend reports from the database
@@ -147,7 +139,45 @@ def show_trends(conn):
         print(f" {month} {mtype:<6} {n}")
 
     print("\nTop 5 artists")
-    
+    rows = conn.execute(
+        """
+        SELECT creator, COUNT(*) AS plays
+        FROM media
+        WHERE media_type = 'music' AND creator IS NOT NULL
+        GROUP BY creator
+        ORDER BY plays DESC
+        LIMIT 5
+        """
+    ).fetchall()
+
+    for creator, plays in rows:
+        print(f" {plays:>4} {creator}")
+
+    print("\nAverage film rating by month")
+    rows = conn.execute(
+        """
+        SELECT substr(consumed_at, 1, 7) AS month,
+            ROUND(AVG(rating), 2), COUNT(*)
+        FROM media
+        WHERE rating IS NOT NULL AND consumed_at IS NOT NULL
+        GROUP BY month
+        ORDER BY month DESC
+        LIMIT 12
+        """
+    ).fetchall()
+
+    for month, avg, n in rows:
+        print(f" {month} avg{avg} ({n} films)")
+
+# command line
+def build_parser():
+    p = argparse.ArgumentParser(description="Aggregate your media history.")
+    p.add_argument("--lastfm", metavar="USER", help="Last.fm username")
+    p.add_argument("--letterboxd", metavar="USER", help="Letterboxd username")
+    p.add_argument("--trends", action="store_true", help="Show trend reports")
+    p.add_argument("--db", default="media.db", help="SQLite file (default: media.db)")
+    return p
+
 
 def main():
     args = build_parser().parse_args()

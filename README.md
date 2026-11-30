@@ -41,12 +41,12 @@ cd media-aggregator
    set LASTFM_API_KEY=your_key_here    # Windows (cmd)
    $env:LASTFM_API_KEY="your_key_here" # Windows (PowerShell)
 5. Run
-   `python media_aggregator.py --lastfm YOUR_LASTFM_USERNAME --letterboxd YOUR_LETTERBOXD_USERNAME
+   `python main.py --lastfm YOUR_LASTFM_USERNAME --letterboxd YOUR_LETTERBOXD_USERNAME
 
 ## Example
 Input:
 `
-python media_aggregator.py --lastfm exampleuser --letterboxd exampleuser --trends
+python main.py --lastfm exampleuser --letterboxd exampleuser --trends
 `
 
 Output:

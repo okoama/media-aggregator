@@ -128,6 +128,27 @@ def build_parser():
     p.add_argument("--db", default="media.db", help="SQLite file (default: media.db)")
     return p
 
+# trends
+def show_trends(conn):
+    # prints simple trend reports from the database
+    print("\nItems per month (last 12 months with data)")
+    rows = conn.execute(
+        """
+        SELECT substr(consumed_at, 1, 7) AS month, media_type, COUNT(*)
+        FROM media
+        WHERE consumed_at IS NOT NULL
+        GROUP BY month, media_type
+        ORDER BY month DESC, media_type
+        LIMIT 24
+        """
+    ).fetchall()
+
+    for month, mtype, n in rows:
+        print(f" {month} {mtype:<6} {n}")
+
+    print("\nTop 5 artists")
+    
+
 def main():
     args = build_parser().parse_args()
     if not (args.lastfm or args.letterboxd):

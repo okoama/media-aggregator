@@ -51,4 +51,71 @@ def save(conn, rows):
 
 
 # Last.fm
-def fetch
+def fetch_lastfm(username, api_key, max_pages=5):
+    rows = []
+    for page in range(1, max_pages + 1):
+        resp = requests.get(
+            LASTFM_URL,
+            params={
+                "method": "user.getrecenttracks",
+                "user": username,
+                "api_key": api_key,
+                "format": "json",
+                "limit": 200,
+                "page": page,
+            },
+            headers=HEADERS,
+            timeout=15,
+        )
+        data = resp.json()
+        if "error" in data:
+            raise RuntimeError(f"Last.fm error: {data.get('message')}")
+
+        recent = data["recenttracks"]
+        for t in recent["track"]:
+            if t.get("@attr", {}).get("nowplaying"):
+                continue # currently playing has no timestamp yet
+            played = datetime.fromtimestamp(int(t["date"]["uts"]), tz=timezone.utc)
+            rows.append(
+                {
+                    "source": "lastfm",
+                    "media_type": "music",
+                    "title": t["name"],
+                    "creator": t["artist"]["#text"],
+                    "consumed_at": played.isoformat(),
+                    "rating": None,
+                    "username": username,
+                }
+            )
+
+        if page >= int(recent["@attr"]["totalPages"]):
+            break
+        return rows
+
+# letterboxd
+def fetch_letterboxd(username):
+    resp = requests.get(
+        LETTERBOXD_RSS.format(user=username), headers=HEADERS, timeout=15
+    )
+    resp.raise_for_status()
+    root = ET.fromstring(resp.content)
+
+    rows = []
+    for item in root.iter("item"):
+        film = item.findtext("letterboxd:filmTitle", namespaces=NS)
+        if not film:
+            continue # list non film items
+        year = item.findtext("letterboxd:filmYear", namespaces=NS)
+        rating = item.findtext("letterboxd:memberRating", namespaces=NS)
+        rows.append(
+            {
+                "source": "letterboxd",
+                "media_type": "film",
+                "title": f"{film} ({year})" if year else film,
+                "creator": None,
+                "consumed_at": item.findtext("letterboxd:watchedDate", namespaces=NS),
+                "rating": float(rating) if rating else None,
+                "username": username,
+            }
+        )
+    return rows

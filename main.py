@@ -119,3 +119,42 @@ def fetch_letterboxd(username):
             }
         )
     return rows
+
+# command line
+def build_parser():
+    p = argparse.ArgumentParser(description="Aggregate your media history.")
+    p.add_argument("--lastfm", metavar="USER", help="Last.fm username")
+    p.add_argument("--letterboxd", metavar="USER", help="Letterboxd username")
+    p.add_argument("--db", default="media.db", help="SQLite file (default: media.db)")
+    return p
+
+def main():
+    args = build_parser().parse_args()
+    if not (args.lastfm or args.letterboxd):
+        print("Give at least one of: --lastfm or --letterboxd")
+        sys.exit(1)
+
+    conn = init_db(args.db)
+
+    if args.lastfm:
+        key = os.environ.get("LASTFM_API_KEY")
+        if not key:
+            print("Set LASTFM_API_KEY first (free at last.fm/api)")
+            sys.exit(1)
+        try:
+            new = save(conn, fetch_lastfm(args.lastfm, key))
+            print(f"Last.fm: {new} new tracks saved")
+        except (requests.RequestException, RuntimeError) as e:
+            print(f"Last.fm failed: {e}")
+
+    if args.letterboxd:
+        try:
+            new = save(conn, fetch_letterboxd(args.letterboxd))
+            print(f"Letterboxd: {new} new films saved")
+        except (requests.RequestException, ET.ParseError) as e:
+            print(f"Letterboxd failed: {e}")
+
+    conn.close()
+
+if __name__ == "__main__":
+    main()

@@ -39,6 +39,16 @@ def save(conn, rows):
     before = conn.total_changes
     conn.executemany(
         """
-        
-        """
+        INSERT OR IGNORE INTO media
+            (source, media_type, title, creator, consumed_at, rating, username)
+        VALUES (:source, :media_type, :title, :creator, :consumed_at, :rating, :username)
+        """,
+        rows,
     )
+
+    conn.commit()
+    return conn.total_changes - before
+
+
+# Last.fm
+def fetch

@@ -90,7 +90,7 @@ def fetch_lastfm(username, api_key, max_pages=5):
 
         if page >= int(recent["@attr"]["totalPages"]):
             break
-        return rows
+    return rows
 
 # letterboxd
 def fetch_letterboxd(username):
@@ -181,7 +181,7 @@ def build_parser():
 
 def main():
     args = build_parser().parse_args()
-    if not (args.lastfm or args.letterboxd):
+    if not (args.lastfm or args.letterboxd or args.trends):
         print("Give at least one of: --lastfm or --letterboxd")
         sys.exit(1)
 

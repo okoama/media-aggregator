@@ -19,6 +19,26 @@ def init_db(path):
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS media (
-            id  )
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            source      TEXT NOT NULL,   -- 'lastfm', 'letterboxd', ...
+            media_type  TEXT NOT NULL,   -- 'music', 'film', 'book'
+            title       TEXT NOT NULL,
+            creator     TEXT,            -- artist / director / author
+            consumed_at TEXT,            -- ISO 8601 date or datetime
+            rating      REAL,
+            username    TEXT NOT NULL,
+            UNIQUE (source, username, title, creator, consumed_at)
+        )
+        """
+    )
+    conn.commit()
+    return conn
+
+def save(conn, rows):
+    # Inserts rows, skips duplicates and returns number of new rows
+    before = conn.total_changes
+    conn.executemany(
+        """
+        
         """
     )

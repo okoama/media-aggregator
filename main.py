@@ -205,6 +205,9 @@ def main():
         except (requests.RequestException, ET.ParseError) as e:
             print(f"Letterboxd failed: {e}")
 
+    if args.trends:
+        show_trends(conn)
+
     conn.close()
 
 if __name__ == "__main__":
